@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.1.0](https://github.com/BlackGlory/extra-promise/compare/v8.0.1...v8.1.0) (2026-12-06)
+
+
+### Features
+
+* **task-runner:** add support for multiple rate-limiting rules ([0fca51d](https://github.com/BlackGlory/extra-promise/commit/0fca51d8c683abe1d2a88349a8c470acfd0827d2))
+
 ### [8.0.1](https://github.com/BlackGlory/extra-promise/compare/v8.0.0...v8.0.1) (2026-10-26)
 
 ## [8.0.0](https://github.com/BlackGlory/extra-promise/compare/v7.1.1...v8.0.0) (2026-10-26)
