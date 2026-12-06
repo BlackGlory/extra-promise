@@ -41,15 +41,15 @@ describe('TaskRunner', () => {
     const promise2 = getErrorPromise(runner.run(task2))
     await advanceTimersByTime(0)
 
-    expect(task1).toBeCalled()
+    expect(task1).toHaveBeenCalled()
     expect(task1.mock.calls[0][0].aborted).toBe(true)
     expect(task1.mock.calls[0][0].reason).toBeInstanceOf(TaskRunnerDestroyedError)
-    expect(task2).not.toBeCalled()
+    expect(task2).not.toHaveBeenCalled()
     expect(await promise1).toBe('result')
     expect(await promise2).toBeInstanceOf(TaskRunnerDestroyedError)
   })
 
-  test('consume and run tasks', async () => {
+  test('concurrency', async () => {
     const runner = new TaskRunner(2)
     const task1 = vi.fn(async () => {
       await delay(500)
@@ -93,7 +93,7 @@ describe('TaskRunner', () => {
 
       const err = await getErrorPromise(runner.run(task, controller.signal))
 
-      expect(task).not.toBeCalled()
+      expect(task).not.toHaveBeenCalled()
       expect(err).toBeInstanceOf(AbortError)
     })
 
@@ -109,7 +109,7 @@ describe('TaskRunner', () => {
       setTimeout(() => controller.abort(), 500)
       const err = await getErrorPromise(runner.run(task, controller.signal))
 
-      expect(task).toBeCalled()
+      expect(task).toHaveBeenCalled()
       expect(err).toBeInstanceOf(AbortError)
     })
 
@@ -124,42 +124,79 @@ describe('TaskRunner', () => {
 
       const result = await runner.run(task, controller.signal)
 
-      expect(task).toBeCalled()
+      expect(task).toHaveBeenCalled()
       expect(result).toBe('result')
     })
   })
 
   describe('rate limiting', () => {
-    test('count < limit', async () => {
-      const duration = 500
-      const runner = new TaskRunner(Infinity, {
-        duration
-      , limit: 1
-      })
-      const task = vi.fn(async () => {
-        return Date.now()
+    describe('single rule', () => {
+      test('no need to wait', async () => {
+        const runner = new TaskRunner(Infinity, {
+          duration: 500
+        , limit: 1
+        })
+        const task = vi.fn(async () => {
+          return Date.now()
+        })
+
+        const startTime = Date.now()
+        const time = await runner.run(task)
+
+        expect(time - startTime).toBeLessThan(500)
       })
 
-      const startTime = Date.now()
-      const time = await runner.run(task)
+      test('wait for an available window', async () => {
+        const runner = new TaskRunner(Infinity, {
+          duration: 500
+        , limit: 1
+        })
+        const task = vi.fn(async () => {
+          return Date.now()
+        })
 
-      expect(time - startTime).toBeLessThan(duration + TIME_ERROR)
+        const time1 = await runner.run(task)
+        const time2 = await runner.run(task)
+
+        expect(time2 - time1).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+        expect(time2 - time1).toBeLessThan(1000)
+      })
     })
 
-    test('count = limit', async () => {
-      const duration = 500
-      const runner = new TaskRunner(Infinity, {
-        duration
-      , limit: 1
-      })
-      const task = vi.fn(async () => {
-        return Date.now()
+    describe('multiple rules', () => {
+      test('no need to wait', async () => {
+        const runner = new TaskRunner(Infinity, [
+          { duration: 500, limit: 1 }
+        , { duration: 1500, limit: 2 }
+        ])
+        const task = vi.fn(async () => {
+          return Date.now()
+        })
+
+        const startTime = Date.now()
+        const time = await runner.run(task)
+
+        expect(time - startTime).toBeLessThan(500)
       })
 
-      const time1 = await runner.run(task)
-      const time2 = await runner.run(task)
+      test('wait for an available window', async () => {
+        const runner = new TaskRunner(Infinity, [
+          { duration: 500, limit: 1 }
+        , { duration: 1500, limit: 2 }
+        ])
+        const task = vi.fn(async () => {
+          return Date.now()
+        })
 
-      expect(time2 - time1).toBeGreaterThanOrEqual(duration - TIME_ERROR)
+        const time1 = await runner.run(task)
+        const time2 = await runner.run(task)
+        const time3 = await runner.run(task)
+
+        expect(time2 - time1).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+        expect(time2 - time1).toBeLessThan(1000)
+        expect(time3 - time2).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+        expect(time3 - time2).toBeLessThan(1500)
+      })
     })
   })
 })

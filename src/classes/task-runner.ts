@@ -2,17 +2,22 @@ import { Deferred } from '@classes/deferred.js'
 import { UniqueQueue } from '@blackglory/structures'
 import { FiniteStateMachine } from 'extra-fsm'
 import { validateConcurrency } from '@utils/validate-concurrency.js'
-import { Awaitable } from 'justypes'
-import { LinkedAbortController, AbortController, withAbortSignal, AbortError } from 'extra-abort'
+import { Arrayable, Awaitable } from 'justypes'
+import { LinkedAbortController, AbortController, AbortError } from 'extra-abort'
 import { assert, CustomError } from '@blackglory/errors'
-import { isUndefined, isFinite } from 'extra-utils'
-import { delay } from '@src/functions/delay.js'
+import { isFinite, ensureArray, isntEmptyArray, max } from 'extra-utils'
+import { delay } from '@functions/delay.js'
 import { pass } from '@blackglory/pass'
 
 interface ITask {
   fn: (signal: AbortSignal) => Awaitable<unknown>
   deferred: Deferred<any>
   controller: AbortController
+}
+
+interface IRateLimiterWindow {
+  startTime: number
+  count: number
 }
 
 export class TaskRunnerDestroyedError extends CustomError {}
@@ -29,38 +34,52 @@ export class TaskRunner {
   )
   private queue = new UniqueQueue<ITask>()
   private runningTasks = new Set<ITask>()
-  private window?: {
-    startTime: number
-    count: number
-  }
   private scheduleController?: AbortController
+  private rateLimiters: Array<{
+    duration: number
+    limit: number
+
+    window: IRateLimiterWindow | null
+  }> = []
 
   constructor(
     private concurrency: number = Infinity
-  , private rateLimit?: {
+  , rateLimit?: Arrayable<{
       duration: number
       limit: number
-    }
+    }>
   ) {
     validateConcurrency('concurrency', concurrency)
 
     if (rateLimit) {
-      assert(
-        isFinite(rateLimit.duration) && rateLimit.duration > 0
-      , 'The parameter rateLimit.duration must be greater than zero'
-      )
-      assert(
-        isFinite(rateLimit.limit) && rateLimit.limit > 0
-      , 'The parameter rateLimit.limit must be greater than zero'
-      )
+      for (const rateLimitRule of ensureArray(rateLimit)) {
+        assert(
+          isFinite(rateLimitRule.duration) && rateLimitRule.duration > 0
+        , 'The parameter rateLimit.duration must be greater than zero'
+        )
+        assert(
+          isFinite(rateLimitRule.limit) && rateLimitRule.limit > 0
+        , 'The parameter rateLimit.limit must be greater than zero'
+        )
+
+        this.rateLimiters.push({
+          duration: rateLimitRule.duration
+        , limit: rateLimitRule.limit
+        , window: null
+        })
+      }
     }
   }
+
   /**
    * @throws {TaskRunnerDestroyedError}
    */
-  async run<T>(fn: (signal: AbortSignal) => Awaitable<T>, signal?: AbortSignal): Promise<T> {
+  async run<T>(
+    fn: (signal: AbortSignal) => Awaitable<T>
+  , signal?: AbortSignal
+  ): Promise<T> {
     if (this.fsm.matches('destroyed')) throw new TaskRunnerDestroyedError()
-    if (signal?.aborted) throw signal.reason
+    signal?.throwIfAborted()
 
     const deferred = new Deferred<T>()
     const controller = signal
@@ -99,35 +118,42 @@ export class TaskRunner {
     }
   }
 
-  private schedule = async (): Promise<void> => {
+  private async schedule(): Promise<void> {
     if (this.scheduleController) return
+
+    const self = this
 
     const controller = new AbortController()
     this.scheduleController = controller
+
     while (
       this.fsm.matches('running') &&
-      !this.scheduleController.signal.aborted &&
+      !controller.signal.aborted &&
       this.queue.size > 0 &&
       this.runningTasks.size < this.concurrency
     ) {
-      if (this.rateLimit) {
-        if (
-          isUndefined(this.window) ||
-          (Date.now() - this.window.startTime) >= this.rateLimit.duration
-        ) {
-          this.window = {
-            startTime: Date.now()
-          , count: 0
-          }
-        }
+      if (isntEmptyArray(this.rateLimiters)) {
+        const now = Date.now()
 
-        if (this.window.count < this.rateLimit.limit) {
-          this.window.count++
-          const item = this.queue.dequeue()!
-          this.process(item)
+        const nextAvailableWindowTimeout = this.computeNextAvailableWindowTimeout(now)
+        if (nextAvailableWindowTimeout === 0) {
+          this.rateLimiters.forEach(rateLimiter => {
+            if (rateLimiter.window) {
+              const elapsedTime = now - rateLimiter.window.startTime
+              if (elapsedTime >= rateLimiter.duration) {
+                rateLimiter.window = createWindow(now, 1)
+              } else {
+                rateLimiter.window.count++
+              }
+            } else {
+              rateLimiter.window = createWindow(now, 1)
+            }
+          })
+
+          processNextTask()
         } else {
           try {
-            await this.waitForNextWindow(controller.signal)
+            await delay(nextAvailableWindowTimeout, controller.signal)
           } catch (e) {
             if (e instanceof AbortError) {
               pass()
@@ -137,35 +163,61 @@ export class TaskRunner {
           }
         }
       } else {
-        const item = this.queue.dequeue()!
-        this.process(item)
+        processNextTask()
       }
     }
+
     this.scheduleController = undefined
+
+    function processNextTask(): void {
+      const task = self.queue.dequeue()
+      if (task) self.process(task)
+    }
+
+    function createWindow(startTime: number, count: number = 0): IRateLimiterWindow {
+      return {
+        startTime
+      , count
+      }
+    }
   }
 
-  /**
-   * @throws {AbortError}
-   */
-  private async waitForNextWindow(signal: AbortSignal): Promise<void> {
-    assert(this.window)
-    assert(this.rateLimit)
+  private computeNextAvailableWindowTimeout(now: number): number {
+    return this.rateLimiters
+      .map(rateLimiter => {
+        if (rateLimiter.window) {
+          if (rateLimiter.window.count < rateLimiter.limit) {
+            // 当前窗口仍有余量.
+            return 0
+          } else {
+            const elapsedTime = now - rateLimiter.window.startTime
 
-    const timeout = Math.max(this.rateLimit.duration - (Date.now() - this.window.startTime), 0)
-    await withAbortSignal(signal, () => delay(timeout))
+            return Math.max(
+              rateLimiter.duration - elapsedTime
+            , 0
+            )
+            // 等价于:
+            // return elapsedTime < rateLimiter.duration
+            //      ? rateLimiter.duration - elapsedTime
+            //      : 0
+          }
+        } else {
+          return 0
+        }
+      })
+      .reduce(max, 0)
   }
 
   private async process(task: ITask): Promise<void> {
     this.runningTasks.add(task)
-
     try {
-      if (task.controller.signal.aborted) throw task.controller.signal.reason
+      task.controller.signal.throwIfAborted()
+
       const result = await task.fn(task.controller.signal)
       task.deferred.resolve(result)
     } catch (e) {
       task.deferred.reject(e)
     }
-
     this.runningTasks.delete(task)
 
     this.schedule()

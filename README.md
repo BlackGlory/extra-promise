@@ -582,10 +582,10 @@ class TaskRunnerDestroyedError extends CustomError {}
 class TaskRunner {
   constructor(
     concurrency: number = Infinity
-  , rateLimit?: {
+  , rateLimit?: Arrayable<{
       duration: number
       limit: number
-    }
+    }>
   )
 
   /**
