@@ -1,4 +1,5 @@
 import { Mock } from 'vitest'
+import { setTimeout } from 'extra-timers'
 
 export const TIME_ERROR = 1
 
@@ -36,5 +37,5 @@ export function runAllMicrotasks() {
 }
 
 export function advanceTimersByTime(ms: number): Promise<void> {
-  return new Promise<void>(resolve => setTimeout(resolve, ms + TIME_ERROR))
+  return new Promise<void>(resolve => setTimeout(ms + TIME_ERROR, resolve))
 }
