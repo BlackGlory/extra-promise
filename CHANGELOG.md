@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.2.0](https://github.com/BlackGlory/extra-promise/compare/v8.1.0...v8.2.0) (2026-12-08)
+
+
+### Features
+
+* **task-runner:** add support for custom initial states ([962fc1e](https://github.com/BlackGlory/extra-promise/commit/962fc1e3b63426db43bacd9033cf9eac80b3d890))
+
 ## [8.1.0](https://github.com/BlackGlory/extra-promise/compare/v8.0.1...v8.1.0) (2026-12-06)
 
 
