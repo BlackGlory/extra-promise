@@ -1,6 +1,5 @@
 import { describe, test, vi, expect } from 'vitest'
 import { Semaphore } from '@classes/semaphore.js'
-import { TIME_ERROR } from '@test/utils.js'
 import { getErrorPromise } from 'return-style'
 import { setTimeout } from 'extra-timers'
 
@@ -106,7 +105,7 @@ describe('Semaphore', () => {
 
         expect(users1).toBe(2)
         expect(users2).toBe(2)
-        expect(endTime - startTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+        expect(endTime - startTime).toBeGreaterThanOrEqual(1000)
       })
 
       test('edge: reuse release', async () => {
@@ -147,7 +146,7 @@ describe('Semaphore', () => {
         expect(result).toBe(true)
         expect(users1).toBe(2)
         expect(users2).toBe(1)
-        expect(endTime - startTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+        expect(endTime - startTime).toBeGreaterThanOrEqual(1000)
       })
 
       test('throw error', async () => {
@@ -173,7 +172,7 @@ describe('Semaphore', () => {
         expect(users1).toBe(2)
         expect(users2).toBe(1)
         expect(users3).toBe(2)
-        expect(endTime - startTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+        expect(endTime - startTime).toBeGreaterThanOrEqual(1000)
       })
     })
   })

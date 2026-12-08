@@ -1,6 +1,6 @@
 import { describe, test, vi, expect } from 'vitest'
 import { delay } from '@functions/delay.js'
-import { getCalledTimes, runAllMicrotasks, advanceTimersByTime, TIME_ERROR } from '@test/utils.js'
+import { getCalledTimes, runAllMicrotasks, advanceTimersByTime } from '@test/utils.js'
 import { TaskRunner, TaskRunnerDestroyedError } from '@classes/task-runner.js'
 import { getErrorPromise } from 'return-style'
 import { passAsync } from '@blackglory/pass'
@@ -145,7 +145,7 @@ describe('TaskRunner', () => {
         const startTime = Date.now()
         const time = await runner.run(task)
 
-        expect(time - startTime).toBeLessThan(duration + TIME_ERROR)
+        expect(time - startTime).toBeLessThan(duration)
       })
 
       test('count = limit', async () => {
@@ -161,7 +161,7 @@ describe('TaskRunner', () => {
         const time1 = await runner.run(task)
         const time2 = await runner.run(task)
 
-        expect(time2 - time1).toBeGreaterThanOrEqual(duration - TIME_ERROR)
+        expect(time2 - time1).toBeGreaterThanOrEqual(duration)
       })
     })
 
@@ -183,12 +183,12 @@ describe('TaskRunner', () => {
         , runner.run(task)
         ])
 
-        expect(time1 - startTime).toBeLessThan(500 - TIME_ERROR)
-        expect(time2 - startTime).toBeLessThan(500 - TIME_ERROR)
-        expect(time3 - startTime).toBeGreaterThanOrEqual(500 - TIME_ERROR)
-        expect(time3 - startTime).toBeLessThan(1000 - TIME_ERROR)
-        expect(time4 - startTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
-        expect(time4 - startTime).toBeLessThan(1500 - TIME_ERROR)
+        expect(time1 - startTime).toBeLessThan(500)
+        expect(time2 - startTime).toBeLessThan(500)
+        expect(time3 - startTime).toBeGreaterThanOrEqual(500)
+        expect(time3 - startTime).toBeLessThan(1000)
+        expect(time4 - startTime).toBeGreaterThanOrEqual(1000)
+        expect(time4 - startTime).toBeLessThan(1500)
       })
 
       test('wait for the longest blocking window', async () => {
@@ -208,13 +208,13 @@ describe('TaskRunner', () => {
         , runner.run(task)
         ])
 
-        expect(time1 - startTime).toBeLessThan(400 - TIME_ERROR)
-        expect(time2 - startTime).toBeGreaterThanOrEqual(400 - TIME_ERROR)
-        expect(time2 - startTime).toBeLessThan(800 - TIME_ERROR)
-        expect(time3 - startTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
-        expect(time3 - startTime).toBeLessThan(1400 - TIME_ERROR)
-        expect(time4 - time3).toBeGreaterThanOrEqual(400 - TIME_ERROR)
-        expect(time4 - startTime).toBeLessThan(1800 - TIME_ERROR)
+        expect(time1 - startTime).toBeLessThan(400)
+        expect(time2 - startTime).toBeGreaterThanOrEqual(400)
+        expect(time2 - startTime).toBeLessThan(800)
+        expect(time3 - startTime).toBeGreaterThanOrEqual(1000)
+        expect(time3 - startTime).toBeLessThan(1400)
+        expect(time4 - time3).toBeGreaterThanOrEqual(400)
+        expect(time4 - startTime).toBeLessThan(1800)
       })
     })
   })

@@ -3,7 +3,6 @@ import { Channel, ChannelClosedError } from '@classes/channel.js'
 import { getErrorPromise, getErrorAsyncIterable } from 'return-style'
 import { delay } from '@functions/delay.js'
 import { setImmediate } from 'extra-timers'
-import { TIME_ERROR } from '@test/utils.js'
 
 describe('Channel', () => {
   describe('close, send', () => {
@@ -88,14 +87,14 @@ describe('Channel', () => {
         await delay(500)
       }
 
-      expect(produceTiming[0]).toBeGreaterThanOrEqual(0 - TIME_ERROR) // 0ms
-      expect(produceTiming[0]).toBeLessThan(500 - TIME_ERROR)
-      expect(consumeTiming[0]).toBeGreaterThanOrEqual(500 - TIME_ERROR) // 500ms
-      expect(consumeTiming[0]).toBeLessThan(1000 - TIME_ERROR)
-      expect(produceTiming[1]).toBeGreaterThanOrEqual(0 - TIME_ERROR) // 0ms
-      expect(produceTiming[1]).toBeLessThan(500 - TIME_ERROR)
-      expect(consumeTiming[1]).toBeGreaterThanOrEqual(1000 - TIME_ERROR) // 1000ms
-      expect(consumeTiming[1]).toBeLessThan(1500 - TIME_ERROR)
+      expect(produceTiming[0]).toBeGreaterThanOrEqual(0) // 0ms
+      expect(produceTiming[0]).toBeLessThan(500)
+      expect(consumeTiming[0]).toBeGreaterThanOrEqual(500) // 500ms
+      expect(consumeTiming[0]).toBeLessThan(1000)
+      expect(produceTiming[1]).toBeGreaterThanOrEqual(0) // 0ms
+      expect(produceTiming[1]).toBeLessThan(500)
+      expect(consumeTiming[1]).toBeGreaterThanOrEqual(1000) // 1000ms
+      expect(consumeTiming[1]).toBeLessThan(1500)
     })
   })
 

@@ -1,7 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { pad } from '@functions/pad.js'
 import { getErrorPromise } from 'return-style'
-import { TIME_ERROR } from '@test/utils.js'
 import { setTimeout } from 'extra-timers'
 
 describe('pad', () => {
@@ -14,7 +13,7 @@ describe('pad', () => {
       const elapsed = Date.now() - start
 
       expect(result).toBe(value)
-      expect(elapsed).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+      expect(elapsed).toBeGreaterThanOrEqual(500)
     })
 
     test('not pad rejecting', async () => {
@@ -25,7 +24,7 @@ describe('pad', () => {
       const elapsed = Date.now() - start
 
       expect(result).toBe(error)
-      expect(elapsed).toBeLessThan(500 + TIME_ERROR)
+      expect(elapsed).toBeLessThan(500)
     })
   })
 
@@ -38,8 +37,8 @@ describe('pad', () => {
       const elapsed = Date.now() - start
 
       expect(result).toBe(value)
-      expect(elapsed).toBeGreaterThanOrEqual(500 - TIME_ERROR)
-      expect(elapsed).toBeLessThan(1000 + TIME_ERROR)
+      expect(elapsed).toBeGreaterThanOrEqual(500)
+      expect(elapsed).toBeLessThan(1000)
     })
 
     test('not pad rejecting', async () => {
@@ -50,7 +49,7 @@ describe('pad', () => {
       const elapsed = Date.now() - start
 
       expect(result).toBe(error)
-      expect(elapsed).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+      expect(elapsed).toBeGreaterThanOrEqual(500)
     })
   })
 })

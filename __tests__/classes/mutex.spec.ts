@@ -1,6 +1,5 @@
 import { describe, test, vi, expect } from 'vitest'
 import { Mutex } from '@classes/mutex.js'
-import { TIME_ERROR } from '@test/utils.js'
 import { getErrorPromise } from 'return-style'
 import { setTimeout } from 'extra-timers'
 
@@ -76,7 +75,7 @@ describe('Mutex', () => {
           const isLocked3 = mutex.isLocked()
 
           const elapsedTime = Date.now() - startTime
-          expect(elapsedTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+          expect(elapsedTime).toBeGreaterThanOrEqual(1000)
           expect(isLocked1).toBe(true)
           expect(isLocked2).toBe(true)
           expect(isLocked3).toBe(false)
@@ -115,7 +114,7 @@ describe('Mutex', () => {
           const isLocked2 = mutex.isLocked()
 
           const elapsedTime = Date.now() - startTime
-          expect(elapsedTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+          expect(elapsedTime).toBeGreaterThanOrEqual(1000)
           expect(result).toBe(true)
           expect(isLocked1).toBe(true)
           expect(isLocked2).toBe(false)
@@ -139,7 +138,7 @@ describe('Mutex', () => {
           const isLocked3 = mutex.isLocked()
 
           const elapsedTime = Date.now() - startTime
-          expect(elapsedTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+          expect(elapsedTime).toBeGreaterThanOrEqual(1000)
           expect(err).toBe(customError)
           expect(isLocked1).toBe(true)
           expect(isLocked2).toBe(false)

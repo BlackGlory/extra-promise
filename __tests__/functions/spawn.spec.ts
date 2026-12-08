@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { spawn } from '@functions/spawn.js'
 import { delay } from '@functions/delay.js'
-import { TIME_ERROR } from '@test/utils.js'
 
 describe('spawn', () => {
   it('returns Promise<T>', async () => {
@@ -15,7 +14,7 @@ describe('spawn', () => {
     const elapsed = Date.now() - startTime
 
     expect(result).toStrictEqual([1, 2, 3])
-    expect(elapsed).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+    expect(elapsed).toBeGreaterThanOrEqual(500)
     expect(elapsed).toBeLessThan(1000)
     expect(create).toBeCalledTimes(3)
     expect(create).nthCalledWith(1, 1)

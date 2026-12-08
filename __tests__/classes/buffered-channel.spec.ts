@@ -2,7 +2,6 @@ import { describe, it, expect, test } from 'vitest'
 import { BufferedChannel, ChannelClosedError } from '@classes/buffered-channel.js'
 import { getErrorPromise, getErrorAsyncIterable } from 'return-style'
 import { delay } from '@functions/delay.js'
-import { TIME_ERROR } from '@test/utils.js'
 import { setImmediate } from 'extra-timers'
 
 describe('BufferedChannel', () => {
@@ -99,18 +98,18 @@ describe('BufferedChannel', () => {
         await delay(500)
       }
 
-      expect(enqueueTiming[0]).toBeGreaterThanOrEqual(0 - TIME_ERROR) // 0ms
-      expect(enqueueTiming[0]).toBeLessThan(500 - TIME_ERROR)
-      expect(enqueueTiming[1]).toBeGreaterThanOrEqual(0 - TIME_ERROR) // 0ms
-      expect(enqueueTiming[1]).toBeLessThan(500 - TIME_ERROR)
-      expect(enqueueTiming[2]).toBeGreaterThanOrEqual(0 - TIME_ERROR) // 0ms
-      expect(enqueueTiming[2]).toBeLessThan(500 - TIME_ERROR)
-      expect(enqueueTiming[3]).toBeGreaterThanOrEqual(500 - TIME_ERROR) // 500ms
-      expect(enqueueTiming[3]).toBeLessThan(1000 - TIME_ERROR)
-      expect(enqueueTiming[4]).toBeGreaterThanOrEqual(1000 - TIME_ERROR) // 1000ms
-      expect(enqueueTiming[4]).toBeLessThan(1500 - TIME_ERROR)
-      expect(enqueueTiming[5]).toBeGreaterThanOrEqual(1500 - TIME_ERROR) // 1500ms
-      expect(enqueueTiming[5]).toBeLessThan(2000 - TIME_ERROR)
+      expect(enqueueTiming[0]).toBeGreaterThanOrEqual(0) // 0ms
+      expect(enqueueTiming[0]).toBeLessThan(500)
+      expect(enqueueTiming[1]).toBeGreaterThanOrEqual(0) // 0ms
+      expect(enqueueTiming[1]).toBeLessThan(500)
+      expect(enqueueTiming[2]).toBeGreaterThanOrEqual(0) // 0ms
+      expect(enqueueTiming[2]).toBeLessThan(500)
+      expect(enqueueTiming[3]).toBeGreaterThanOrEqual(500) // 500ms
+      expect(enqueueTiming[3]).toBeLessThan(1000)
+      expect(enqueueTiming[4]).toBeGreaterThanOrEqual(1000) // 1000ms
+      expect(enqueueTiming[4]).toBeLessThan(1500)
+      expect(enqueueTiming[5]).toBeGreaterThanOrEqual(1500) // 1500ms
+      expect(enqueueTiming[5]).toBeLessThan(2000)
     })
   })
 

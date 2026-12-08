@@ -1,6 +1,6 @@
 import { describe, test, vi, expect } from 'vitest'
 import { delay } from '@functions/delay.js'
-import { getCalledTimes, runAllMicrotasks, advanceTimersByTime, TIME_ERROR } from '@test/utils.js'
+import { getCalledTimes, runAllMicrotasks, advanceTimersByTime } from '@test/utils.js'
 import { TaskRunner, TaskRunnerDestroyedError } from '@classes/task-runner.js'
 import { getErrorPromise } from 'return-style'
 import { passAsync } from '@blackglory/pass'
@@ -159,7 +159,7 @@ describe('TaskRunner', () => {
         const time1 = await runner.run(task)
         const time2 = await runner.run(task)
 
-        expect(time2 - time1).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+        expect(time2 - time1).toBeGreaterThanOrEqual(500)
         expect(time2 - time1).toBeLessThan(1000)
       })
     })
@@ -193,9 +193,9 @@ describe('TaskRunner', () => {
         const time2 = await runner.run(task)
         const time3 = await runner.run(task)
 
-        expect(time2 - time1).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+        expect(time2 - time1).toBeGreaterThanOrEqual(500)
         expect(time2 - time1).toBeLessThan(1000)
-        expect(time3 - time1).toBeGreaterThanOrEqual(1500 - TIME_ERROR)
+        expect(time3 - time1).toBeGreaterThanOrEqual(1500)
         expect(time3 - time1).toBeLessThan(2000)
       })
     })
@@ -216,7 +216,7 @@ describe('TaskRunner', () => {
       const startTime = Date.now()
       const time = await runner.run(task)
 
-      expect(time - startTime).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+      expect(time - startTime).toBeGreaterThanOrEqual(500)
     })
   })
 })

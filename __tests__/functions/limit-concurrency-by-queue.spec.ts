@@ -1,7 +1,6 @@
 import { test, expect } from 'vitest'
 import { limitConcurrencyByQueue } from '@functions/limit-concurrency-by-queue.js'
 import { delay } from '@functions/delay.js'
-import { TIME_ERROR } from '@test/utils.js'
 
 test('limitConcurrencyByQueue', async () => {
   async function fn(num: number) {
@@ -26,10 +25,10 @@ test('limitConcurrencyByQueue', async () => {
   expect(result1).toBe(1)
   expect(result2).toBe(2)
   expect(result3).toBe(3)
-  expect(time1 - startTime).toBeGreaterThanOrEqual(500 - TIME_ERROR)
-  expect(time1 - startTime).toBeLessThan(1000 + TIME_ERROR)
-  expect(time2 - startTime).toBeGreaterThanOrEqual(500 - TIME_ERROR)
-  expect(time2 - startTime).toBeLessThan(1000 + TIME_ERROR)
-  expect(time3 - startTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
-  expect(time3 - startTime).toBeLessThan(1500 + TIME_ERROR)
+  expect(time1 - startTime).toBeGreaterThanOrEqual(500)
+  expect(time1 - startTime).toBeLessThan(1000)
+  expect(time2 - startTime).toBeGreaterThanOrEqual(500)
+  expect(time2 - startTime).toBeLessThan(1000)
+  expect(time3 - startTime).toBeGreaterThanOrEqual(1000)
+  expect(time3 - startTime).toBeLessThan(1500)
 })

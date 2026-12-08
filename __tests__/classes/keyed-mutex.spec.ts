@@ -1,6 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
 import { KeyedMutex } from '@classes/keyed-mutex.js'
-import { TIME_ERROR } from '@test/utils.js'
 import { getErrorPromise } from 'return-style'
 import { setTimeout } from 'extra-timers'
 
@@ -114,7 +113,7 @@ describe('KeyedMutex', () => {
           const isLocked3 = mutex.isLocked(1)
 
           const elapsedTime = Date.now() - startTime
-          expect(elapsedTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+          expect(elapsedTime).toBeGreaterThanOrEqual(1000)
           expect(isLocked1).toBe(true)
           expect(isLocked2).toBe(true)
           expect(isLocked3).toBe(false)
@@ -161,7 +160,7 @@ describe('KeyedMutex', () => {
           const isLocked2 = mutex.isLocked(1)
 
           const elapsedTime = Date.now() - startTime
-          expect(elapsedTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+          expect(elapsedTime).toBeGreaterThanOrEqual(1000)
           expect(result).toBe(true)
           expect(isLocked1).toBe(true)
           expect(isLocked2).toBe(false)
@@ -193,7 +192,7 @@ describe('KeyedMutex', () => {
           const isLocked3 = mutex.isLocked(1)
 
           const elapsedTime = Date.now() - startTime
-          expect(elapsedTime).toBeGreaterThanOrEqual(1000 - TIME_ERROR)
+          expect(elapsedTime).toBeGreaterThanOrEqual(1000)
           expect(err).toBe(customError)
           expect(isLocked1).toBe(true)
           expect(isLocked2).toBe(false)
