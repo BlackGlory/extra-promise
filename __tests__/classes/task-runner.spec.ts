@@ -198,5 +198,24 @@ describe('TaskRunner', () => {
         expect(time3 - time2).toBeLessThan(1500)
       })
     })
+
+    test('with initial states', async () => {
+      const runner = new TaskRunner(Infinity, {
+        duration: 500
+      , limit: 1
+      , initialState: {
+          startTime: Date.now()
+        , count: 1
+        }
+      })
+      const task = vi.fn(async () => {
+        return Date.now()
+      })
+
+      const startTime = Date.now()
+      const time = await runner.run(task)
+
+      expect(time - startTime).toBeGreaterThanOrEqual(500 - TIME_ERROR)
+    })
   })
 })

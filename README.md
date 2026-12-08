@@ -585,6 +585,11 @@ class TaskRunner {
   , rateLimit?: Arrayable<{
       duration: number
       limit: number
+
+      initialState?: {
+        startTime: number
+        count: number
+      }
     }>
   )
 

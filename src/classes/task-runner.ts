@@ -15,7 +15,7 @@ interface ITask {
   controller: AbortController
 }
 
-interface IRateLimiterWindow {
+interface IRateLimiterState {
   startTime: number
   count: number
 }
@@ -39,33 +39,51 @@ export class TaskRunner {
     duration: number
     limit: number
 
-    window: IRateLimiterWindow | null
+    state: IRateLimiterState | null
   }> = []
 
   constructor(
     private concurrency: number = Infinity
-  , rateLimit?: Arrayable<{
+  , rateLimitRules?: Arrayable<{
       duration: number
       limit: number
+      initialState?: IRateLimiterState
     }>
   ) {
     validateConcurrency('concurrency', concurrency)
 
-    if (rateLimit) {
-      for (const rateLimitRule of ensureArray(rateLimit)) {
+    if (rateLimitRules) {
+      for (const rateLimitRule of ensureArray(rateLimitRules)) {
         assert(
           isFinite(rateLimitRule.duration) && rateLimitRule.duration > 0
-        , 'The parameter rateLimit.duration must be greater than zero'
+        , 'The parameter rateLimit.duration must be a finite number greater than zero'
         )
         assert(
-          isFinite(rateLimitRule.limit) && rateLimitRule.limit > 0
-        , 'The parameter rateLimit.limit must be greater than zero'
+          Number.isInteger(rateLimitRule.limit) && rateLimitRule.limit > 0
+        , 'The parameter rateLimit.limit must be an integer greater than zero'
         )
+        if (rateLimitRule.initialState) {
+          assert(
+            isFinite(rateLimitRule.initialState.startTime) &&
+            rateLimitRule.initialState.startTime >= 0
+          , 'The parameter rateLimit.initialState.startTime must be a finite number greater than or equal to zero'
+          )
+          assert(
+            Number.isInteger(rateLimitRule.initialState.count) &&
+            rateLimitRule.initialState.count >= 0
+          , 'The parameter rateLimit.initialState.count must be an integer greater than or equal to zero'
+          )
+        }
 
         this.rateLimiters.push({
           duration: rateLimitRule.duration
         , limit: rateLimitRule.limit
-        , window: null
+        , state: rateLimitRule.initialState
+               ? {
+                   startTime: rateLimitRule.initialState.startTime
+                 , count: rateLimitRule.initialState.count
+                 }
+               : null
         })
       }
     }
@@ -135,25 +153,25 @@ export class TaskRunner {
       if (isntEmptyArray(this.rateLimiters)) {
         const now = Date.now()
 
-        const nextAvailableWindowTimeout = this.computeNextAvailableWindowTimeout(now)
-        if (nextAvailableWindowTimeout === 0) {
+        const nextAvailableRateLimiterTimeout = this.computeNextAvailableRateLimiterTimeout(now)
+        if (nextAvailableRateLimiterTimeout === 0) {
           this.rateLimiters.forEach(rateLimiter => {
-            if (rateLimiter.window) {
-              const elapsedTime = now - rateLimiter.window.startTime
+            if (rateLimiter.state) {
+              const elapsedTime = now - rateLimiter.state.startTime
               if (elapsedTime >= rateLimiter.duration) {
-                rateLimiter.window = createWindow(now, 1)
+                rateLimiter.state = createRateLimiterState(now, 1)
               } else {
-                rateLimiter.window.count++
+                rateLimiter.state.count++
               }
             } else {
-              rateLimiter.window = createWindow(now, 1)
+              rateLimiter.state = createRateLimiterState(now, 1)
             }
           })
 
           processNextTask()
         } else {
           try {
-            await delay(nextAvailableWindowTimeout, controller.signal)
+            await delay(nextAvailableRateLimiterTimeout, controller.signal)
           } catch (e) {
             if (e instanceof AbortError) {
               pass()
@@ -174,7 +192,10 @@ export class TaskRunner {
       if (task) self.process(task)
     }
 
-    function createWindow(startTime: number, count: number = 0): IRateLimiterWindow {
+    function createRateLimiterState(
+      startTime: number
+    , count: number = 0
+    ): IRateLimiterState {
       return {
         startTime
       , count
@@ -182,15 +203,15 @@ export class TaskRunner {
     }
   }
 
-  private computeNextAvailableWindowTimeout(now: number): number {
+  private computeNextAvailableRateLimiterTimeout(now: number): number {
     return this.rateLimiters
       .map(rateLimiter => {
-        if (rateLimiter.window) {
-          if (rateLimiter.window.count < rateLimiter.limit) {
+        if (rateLimiter.state) {
+          if (rateLimiter.state.count < rateLimiter.limit) {
             // 当前窗口仍有余量.
             return 0
           } else {
-            const elapsedTime = now - rateLimiter.window.startTime
+            const elapsedTime = now - rateLimiter.state.startTime
 
             return Math.max(
               rateLimiter.duration - elapsedTime
