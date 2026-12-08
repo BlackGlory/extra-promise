@@ -2,6 +2,7 @@ import { describe, test, expect, vi } from 'vitest'
 import { KeyedMutex } from '@classes/keyed-mutex.js'
 import { TIME_ERROR } from '@test/utils.js'
 import { getErrorPromise } from 'return-style'
+import { setTimeout } from 'extra-timers'
 
 class TestKeyedMutex<T, U> extends KeyedMutex<T, U> {
   getLocks(): number {
@@ -102,7 +103,7 @@ describe('KeyedMutex', () => {
           const release1 = await mutex.acquire(1)
 
           const startTime = Date.now()
-          setTimeout(release1, 1000)
+          setTimeout(1000, release1)
           const locks1 = mutex.getLocks()
           const isLocked1 = mutex.isLocked(1)
           const release2 = await mutex.acquire(1)
@@ -127,7 +128,7 @@ describe('KeyedMutex', () => {
           const mutex = new TestKeyedMutex(createKey)
           const release = await mutex.acquire(1)
 
-          setTimeout(release, 1000)
+          setTimeout(1000, release)
           const isLocked1 = mutex.isLocked(1)
           await mutex.acquire(1)
           const isLocked2 = mutex.isLocked(1)
@@ -152,7 +153,7 @@ describe('KeyedMutex', () => {
           })
 
           const startTime = Date.now()
-          setTimeout(release, 1000)
+          setTimeout(1000, release)
           const locks1 = mutex.getLocks()
           const isLocked1 = mutex.isLocked(1)
           const result = await mutex.acquire(1, fn)
@@ -181,7 +182,7 @@ describe('KeyedMutex', () => {
           })
 
           const startTime = Date.now()
-          setTimeout(release, 1000)
+          setTimeout(1000, release)
           const locks1 = mutex.getLocks()
           const isLocked1 = mutex.isLocked(1)
           const err = await getErrorPromise(mutex.acquire(1, fn))

@@ -5,6 +5,7 @@ import { TaskRunner, TaskRunnerDestroyedError } from '@classes/task-runner.js'
 import { getErrorPromise } from 'return-style'
 import { passAsync } from '@blackglory/pass'
 import { AbortController, AbortError } from 'extra-abort'
+import { setTimeout } from 'extra-timers'
 
 describe('TaskRunner', () => {
   test('resolved', async () => {
@@ -106,7 +107,7 @@ describe('TaskRunner', () => {
         return 'result'
       })
 
-      setTimeout(() => controller.abort(), 500)
+      setTimeout(500, () => controller.abort())
       const err = await getErrorPromise(runner.run(task, controller.signal))
 
       expect(task).toHaveBeenCalled()

@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest'
 import { pad } from '@functions/pad.js'
 import { getErrorPromise } from 'return-style'
 import { TIME_ERROR } from '@test/utils.js'
+import { setTimeout } from 'extra-timers'
 
 describe('pad', () => {
   describe('need padding', () => {
@@ -54,10 +55,10 @@ describe('pad', () => {
   })
 })
 
-function resolveAfter<T>(ms: number, value: T) {
-  return new Promise(resolve => setTimeout(() => resolve(value), ms))
+function resolveAfter<T>(timeout: number, value: T) {
+  return new Promise(resolve => setTimeout(timeout, () => resolve(value)))
 }
 
-function rejectAfter(ms: number, error: Error) {
-  return new Promise((_, reject) => setTimeout(() => reject(error), ms))
+function rejectAfter(timeout: number, error: Error) {
+  return new Promise((_, reject) => setTimeout(timeout, () => reject(error)))
 }

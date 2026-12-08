@@ -2,6 +2,7 @@ import { describe, test, expect, vi } from 'vitest'
 import { getErrorPromise } from 'return-style'
 import { timeout, TimeoutError } from '@functions/timeout.js'
 import { AbortController, AbortError } from 'extra-abort'
+import { setTimeout } from 'extra-timers'
 
 describe('timeout', () => {
   describe('The promise did not timed out', () => {
@@ -19,7 +20,7 @@ describe('timeout', () => {
   describe('The promise timed out', () => {
     test('Promise.race throws TimeoutError', async () => {
       const value = 'value'
-      const promise = new Promise(resolve => setTimeout(() => resolve(value), 1000))
+      const promise = new Promise(resolve => setTimeout(1000, () => resolve(value)))
       const ms = 500
 
       const result = Promise.race([promise, timeout(ms)])

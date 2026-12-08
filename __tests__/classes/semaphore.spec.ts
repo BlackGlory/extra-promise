@@ -2,6 +2,7 @@ import { describe, test, vi, expect } from 'vitest'
 import { Semaphore } from '@classes/semaphore.js'
 import { TIME_ERROR } from '@test/utils.js'
 import { getErrorPromise } from 'return-style'
+import { setTimeout } from 'extra-timers'
 
 class TestSemaphore extends Semaphore {
   getUsers(): number {
@@ -98,7 +99,7 @@ describe('Semaphore', () => {
 
         const startTime = Date.now()
         const users1 = semaphore.getUsers()
-        setTimeout(release, 1000)
+        setTimeout(1000, release)
         await semaphore.acquire()
         const endTime = Date.now()
         const users2 = semaphore.getUsers()
@@ -114,7 +115,7 @@ describe('Semaphore', () => {
         await semaphore.acquire()
 
         const users1 = semaphore.getUsers()
-        setTimeout(release, 1000)
+        setTimeout(1000, release)
         await semaphore.acquire()
         const users2 = semaphore.getUsers()
         release()
@@ -138,7 +139,7 @@ describe('Semaphore', () => {
 
         const startTime = Date.now()
         const users1 = semaphore.getUsers()
-        setTimeout(release, 1000)
+        setTimeout(1000, release)
         const result = await semaphore.acquire(fn)
         const endTime = Date.now()
         const users2 = semaphore.getUsers()
@@ -161,7 +162,7 @@ describe('Semaphore', () => {
 
         const startTime = Date.now()
         const users1 = semaphore.getUsers()
-        setTimeout(release, 1000)
+        setTimeout(1000, release)
         const err = await getErrorPromise(semaphore.acquire(fn))
         const endTime = Date.now()
         const users2 = semaphore.getUsers()

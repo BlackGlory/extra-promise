@@ -2,6 +2,7 @@ import { describe, test, vi, expect } from 'vitest'
 import { Mutex } from '@classes/mutex.js'
 import { TIME_ERROR } from '@test/utils.js'
 import { getErrorPromise } from 'return-style'
+import { setTimeout } from 'extra-timers'
 
 class TestMutex extends Mutex {
   isLocked(): boolean {
@@ -67,7 +68,7 @@ describe('Mutex', () => {
           const release1 = await mutex.acquire()
 
           const startTime = Date.now()
-          setTimeout(release1, 1000)
+          setTimeout(1000, release1)
           const isLocked1 = mutex.isLocked()
           const release2 = await mutex.acquire()
           const isLocked2 = mutex.isLocked()
@@ -85,7 +86,7 @@ describe('Mutex', () => {
           const mutex = new TestMutex()
           const release = await mutex.acquire()
 
-          setTimeout(release, 1000)
+          setTimeout(1000, release)
           const isLocked1 = mutex.isLocked()
           await mutex.acquire()
           const isLocked2 = mutex.isLocked()
@@ -108,7 +109,7 @@ describe('Mutex', () => {
           })
 
           const startTime = Date.now()
-          setTimeout(release, 1000)
+          setTimeout(1000, release)
           const isLocked1 = mutex.isLocked()
           const result = await mutex.acquire(fn)
           const isLocked2 = mutex.isLocked()
@@ -130,7 +131,7 @@ describe('Mutex', () => {
           })
 
           const startTime = Date.now()
-          setTimeout(release, 1000)
+          setTimeout(1000, release)
           const isLocked1 = mutex.isLocked()
           const err = await getErrorPromise(mutex.acquire(fn))
           const isLocked2 = mutex.isLocked()
