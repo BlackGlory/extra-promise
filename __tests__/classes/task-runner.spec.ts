@@ -156,11 +156,14 @@ describe('TaskRunner', () => {
           return Date.now()
         })
 
+        const startTime = Date.now()
         const time1 = await runner.run(task)
         const time2 = await runner.run(task)
 
-        expect(time2 - time1).toBeGreaterThanOrEqual(500)
-        expect(time2 - time1).toBeLessThan(1000)
+        expect(time1 - startTime).toBeGreaterThanOrEqual(0)
+        expect(time1 - startTime).toBeLessThan(500)
+        expect(time2 - startTime).toBeGreaterThanOrEqual(500)
+        expect(time2 - startTime).toBeLessThan(1000)
       })
     })
 
@@ -189,14 +192,17 @@ describe('TaskRunner', () => {
           return Date.now()
         })
 
+        const startTime = Date.now()
         const time1 = await runner.run(task)
         const time2 = await runner.run(task)
         const time3 = await runner.run(task)
 
-        expect(time2 - time1).toBeGreaterThanOrEqual(500)
-        expect(time2 - time1).toBeLessThan(1000)
-        expect(time3 - time1).toBeGreaterThanOrEqual(1500)
-        expect(time3 - time1).toBeLessThan(2000)
+        expect(time1 - startTime).toBeGreaterThanOrEqual(0)
+        expect(time1 - startTime).toBeLessThan(500)
+        expect(time2 - startTime).toBeGreaterThanOrEqual(500)
+        expect(time2 - startTime).toBeLessThan(1000)
+        expect(time3 - startTime).toBeGreaterThanOrEqual(1500)
+        expect(time3 - startTime).toBeLessThan(2000)
       })
     })
 
