@@ -201,11 +201,12 @@ describe('TaskRunner', () => {
     })
 
     test('with initial states', async () => {
+      const startTime = Date.now()
       const runner = new TaskRunner(Infinity, {
         duration: 500
       , limit: 1
       , initialState: {
-          startTime: Date.now()
+          startTime
         , count: 1
         }
       })
@@ -213,7 +214,6 @@ describe('TaskRunner', () => {
         return Date.now()
       })
 
-      const startTime = Date.now()
       const time = await runner.run(task)
 
       expect(time - startTime).toBeGreaterThanOrEqual(500)
